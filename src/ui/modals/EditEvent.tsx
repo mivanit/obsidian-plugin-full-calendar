@@ -152,6 +152,9 @@ export const EditEvent = ({
       ? constructTitle(undefined, initialEvent?.subCategory, initialEvent?.title || '')
       : initialEvent?.title || ''
   );
+  const [location, setLocation] = useState(initialEvent?.location || '');
+  const [description, setDescription] = useState(initialEvent?.description || '');
+  const [tags, setTags] = useState(initialEvent?.tags?.join(', ') || '');
   const [category, setCategory] = useState(initialEvent?.category || '');
   // const [isRecurring, setIsRecurring] = useState(initialEvent?.type === 'recurring' || false);
   const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>(
@@ -287,9 +290,17 @@ export const EditEvent = ({
       parsedTitle = parsed.title;
     }
 
+    const parsedTags = tags
+      .split(',')
+      .map(t => t.trim())
+      .filter(t => t);
+
     const finalEvent = {
       title: parsedTitle,
       category: category || undefined,
+      ...(location && { location }),
+      ...(description && { description }),
+      ...(parsedTags.length > 0 && { tags: parsedTags }),
       display: display !== 'auto' ? display : undefined,
       subCategory: parsedSubCategory,
       endReminder: endReminder || undefined,
@@ -333,6 +344,49 @@ export const EditEvent = ({
               required
               onChange={e => setTitle(e.target.value)}
               readOnly={isChildOverride} // Change `disabled` to `readOnly`
+            />
+          </div>
+        </div>
+
+        <div className="setting-item">
+          <div className="setting-item-info">
+            <div className="setting-item-name">Location</div>
+          </div>
+          <div className="setting-item-control">
+            <input
+              type="text"
+              value={location}
+              placeholder="Add location"
+              onChange={e => setLocation(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="setting-item">
+          <div className="setting-item-info">
+            <div className="setting-item-name">Description</div>
+          </div>
+          <div className="setting-item-control">
+            <textarea
+              value={description}
+              placeholder="Add description"
+              onChange={e => setDescription(e.target.value)}
+              rows={3}
+              style={{ width: '100%', resize: 'vertical' }}
+            />
+          </div>
+        </div>
+
+        <div className="setting-item">
+          <div className="setting-item-info">
+            <div className="setting-item-name">Tags</div>
+          </div>
+          <div className="setting-item-control">
+            <input
+              type="text"
+              value={tags}
+              placeholder="Add tags (comma-separated)"
+              onChange={e => setTags(e.target.value)}
             />
           </div>
         </div>

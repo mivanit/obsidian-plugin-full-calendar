@@ -107,7 +107,7 @@ const makeListItem = (
 
   const titleToWrite = title;
 
-  const attrs: Partial<OFCEvent> = { ...data };
+  const attrs: Record<string, any> = { ...data };
   // If endDate is present but is the same as the start date, nullify it so it isn't written to the file.
   if (attrs.endDate && attrs.date === attrs.endDate) {
     attrs.endDate = null;
@@ -120,13 +120,18 @@ const makeListItem = (
   delete attrs['category'];
   delete attrs['subCategory'];
 
-  for (const key of <(keyof OFCEvent)[]>Object.keys(attrs)) {
+  for (const key of Object.keys(attrs)) {
     if (attrs[key] === undefined || attrs[key] === null) {
       delete attrs[key];
     }
   }
 
   if (!attrs['allDay']) delete attrs['allDay'];
+
+  // Convert tags array to comma-separated string for inline format
+  if (attrs.tags && Array.isArray(attrs.tags)) {
+    attrs.tags = attrs.tags.join(',');
+  }
 
   return `${whitespacePrefix}- ${checkbox || ''} ${titleToWrite} ${generateInlineAttributes(attrs)}`;
 };
@@ -169,6 +174,14 @@ export const getInlineEventFromLine = (
     ...attrs,
     allDay
   };
+
+  // Convert comma-separated tags string back to array
+  if (attrsForValidation.tags && typeof attrsForValidation.tags === 'string') {
+    attrsForValidation.tags = (attrsForValidation.tags as string)
+      .split(',')
+      .map((t: string) => t.trim())
+      .filter((t: string) => t);
+  }
 
   // Handle legacy overnight events if no explicit endDate is provided.
   if (
