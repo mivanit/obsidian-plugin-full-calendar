@@ -27,6 +27,8 @@ export interface GoogleEventLike {
   id?: string;
   status?: string;
   summary?: string;
+  location?: string;
+  description?: string;
   recurringEventId?: string;
   originalStartTime?: {
     date?: string;
@@ -83,6 +85,14 @@ export function fromGoogleEvent(gEvent: GoogleEventLike): OFCEvent | null {
 
   // Title and Category Parsing
   eventData.title = gEvent.summary;
+
+  // Location and Description
+  if (gEvent.location) {
+    eventData.location = gEvent.location;
+  }
+  if (gEvent.description) {
+    eventData.description = gEvent.description;
+  }
 
   // All-Day vs. Timed Events
   if (gEvent.start && gEvent.start.date) {
@@ -208,7 +218,15 @@ export function toGoogleEvent(event: OFCEvent): object {
   // 1. Summary (Title)
   gEvent.summary = constructTitle(event.category, event.subCategory, event.title);
 
-  // 2. Recurrence
+  // 2. Location and Description
+  if (event.location) {
+    gEvent.location = event.location;
+  }
+  if (event.description) {
+    gEvent.description = event.description;
+  }
+
+  // 3. Recurrence
   let recurrence: string[] = [];
   if (event.type === 'rrule' && event.rrule) {
     recurrence.push(`RRULE:${event.rrule}`);
